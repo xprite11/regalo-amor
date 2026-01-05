@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Para mi amor ❤️</title>
+    <link href="https://fonts.googleapis.com/css2?family=Dancing+Script:wght@700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --rosa-pastel: #ffcfe2;
+            --rosa-oscuro: #ff85b2;
+            --whatsapp-bg: #ffffff;
+        }
+
+        body {
+            margin: 0;
+            padding: 0;
+            height: 100vh;
+            background-color: var(--rosa-pastel);
+            /* Fondo con textura de corazones y glitter simulado */
+            background-image: 
+                radial-gradient(circle, rgba(255,255,255,0.4) 1px, transparent 1px),
+                url("https://www.transparenttextures.com/patterns/heart.png");
+            background-size: 50px 50px, 200px 200px;
+            font-family: 'Dancing Script', cursive;
+            overflow: hidden;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            touch-action: none; /* Evita zoom y doble tap */
+        }
+
+        #mensaje-central {
+            font-size: 3rem;
+            color: #d81b60;
+            text-align: center;
+            z-index: 5;
+            pointer-events: none;
+            text-shadow: 2px 2px 0px white, -2px -2px 0px white, 2px -2px 0px white, -2px 2px 0px white;
+            padding: 20px;
+            user-select: none;
+        }
+
+        /* Estilo Burbuja de WhatsApp */
+        .bubble {
+            position: absolute;
+            background: var(--whatsapp-bg);
+            padding: 10px 18px;
+            border-radius: 18px 18px 18px 2px;
+            font-family: sans-serif; /* Texto legible para el mensaje */
+            font-size: 16px;
+            color: #333;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+            z-index: 10;
+            animation: subirYDesaparecer 4s linear forwards;
+        }
+
+        .bubble::after {
+            content: " ✓✓";
+            color: #34b7f1;
+            font-size: 10px;
+        }
+
+        .emoji-png {
+            position: absolute;
+            font-size: 40px;
+            z-index: 11;
+            animation: subirYDesaparecer 3s ease-in forwards;
+        }
+
+        @keyframes subirYDesaparecer {
+            0% { transform: translateY(0) scale(1); opacity: 1; }
+            100% { transform: translateY(-100vh) scale(1.2); opacity: 0; }
+        }
+
+        #musica-btn {
+            position: fixed;
+            bottom: 30px;
+            right: 30px;
+            background: white;
+            border: 2px solid var(--rosa-oscuro);
+            border-radius: 50%;
+            width: 60px;
+            height: 60px;
+            font-size: 25px;
+            z-index: 100;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.2);
+        }
+
+        /* Efecto Confeti */
+        .confeti {
+            position: absolute;
+            width: 10px;
+            height: 10px;
+            z-index: 1000;
+            animation: lluvia 3s infinite linear;
+        }
+
+        @keyframes lluvia {
+            0% { transform: translateY(-10vh) rotate(0deg); }
+            100% { transform: translateY(110vh) rotate(360deg); }
+        }
+    </style>
+</head>
+<body id="cuerpo">
+
+    <div id="mensaje-central">esto siento por vos amor</div>
+
+    <div id="player"></div>
+
+    <button id="musica-btn">🎵</button>
+
+    <script>
+        let contador = 0;
+        let modoFiesta = false;
+        const frases = ["Te amo ❤️", "Sos mi vida 🥰", "Te necesito ✨", "Que hermosa que sos 😍", "Sos mi todo 🌹", "Me haces muy feliz 😊", "Te juro que te amo 💖", "Sos única ✨"];
+        const gatos = ["🐱", "🐈", "😸"];
+        const perros = ["🐶", "🐕", "🐩"];
+        const bebes = ["👶", "👼", "🍼"];
+
+        // Prevenir el doble disparo en celulares (clic vs touch)
+        let handleInteraccion = function(e) {
+            e.preventDefault();
+            const x = e.pageX || (e.touches ? e.touches[0].pageX : 0);
+            const y = e.pageY || (e.touches ? e.touches[0].pageY : 0);
+            
+            crearEfectos(x, y);
+            contador++;
+
+            if (contador >= 100 && !modoFiesta) activarModoFiesta();
+        };
+
+        document.body.addEventListener('touchstart', handleInteraccion, {passive: false});
+        document.body.addEventListener('mousedown', function(e) {
+            if (!('ontouchstart' in window)) handleInteraccion(e);
+        });
+
+        function crearEfectos(x, y) {
+            // 1. Crear burbuja de mensaje
+            const b = document.createElement('div');
+            b.className = 'bubble';
+            b.innerText = frases[Math.floor(Math.random() * frases.length)];
+            b.style.left = (x - 50) + 'px';
+            b.style.top = y + 'px';
+            document.body.appendChild(b);
+
+            // 2. Lógica de niveles (Imágenes/Emojis PNG)
+            let item = "";
+            if (contador >= 10) item = gatos[Math.floor(Math.random() * gatos.length)];
+            if (contador >= 50) item = perros[Math.floor(Math.random() * perros.length)];
+            if (contador >= 100) item = bebes[Math.floor(Math.random() * bebes.length)];
+
+            if (item !== "") {
+                const em = document.createElement('div');
+                em.className = 'emoji-png';
+                em.innerText = item;
+                em.style.left = (x + 20) + 'px';
+                em.style.top = (y - 50) + 'px';
+                document.body.appendChild(em);
+                setTimeout(() => em.remove(), 3000);
+            }
+
+            setTimeout(() => b.remove(), 4000);
+        }
+
+        function activarModoFiesta() {
+            modoFiesta = true;
+            document.body.style.backgroundColor = "#ff85b2";
+            setInterval(() => {
+                const confeti = document.createElement('div');
+                confeti.className = 'confeti';
+                confeti.style.left = Math.random() * 100 + "vw";
+                confeti.style.backgroundColor = ["#fff", "#ff0", "#f0f", "#0ff"][Math.floor(Math.random()*4)];
+                document.body.appendChild(confeti);
+                setTimeout(() => confeti.remove(), 3000);
+            }, 100);
+            alert("¡MODO FIESTA ACTIVADO! Te amo muchísimo ❤️");
+        }
+
+        // Script de YouTube
+        var tag = document.createElement('script');
+        tag.src = "https://www.youtube.com/iframe_api";
+        var firstScriptTag = document.getElementsByTagName('script')[0];
+        firstScriptTag.parentNode.insertBefore(tag, firstScriptTag);
+
+        var player;
+        function onYouTubeIframeAPIReady() {
+            player = new YT.Player('player', {
+                height: '0',
+                width: '0',
+                videoId: 'Yp7S-KkK0jE', // ID de "Te juro que te amo"
+                playerVars: { 'autoplay': 0, 'controls': 0 }
+            });
+        }
+
+        document.getElementById('musica-btn').addEventListener('click', function(e) {
+            e.stopPropagation();
+            if (player.getPlayerState() == 1) {
+                player.pauseVideo();
+                this.innerText = "🎵";
+            } else {
+                player.playVideo();
+                this.innerText = "⏸️";
+            }
+        });
+    </script>
+</body>
+</html>
